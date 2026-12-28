@@ -9,6 +9,7 @@ public sealed class ViewerSettings
     public string PreviousKey { get; set; } = "Left";
     public string NextKey { get; set; } = "Right";
     public string SaveKey { get; set; } = "S";
+    public bool ConfirmDelete { get; set; } = true;
     public bool FitToWindow { get; set; } = true;
     public int ThumbnailSize { get; set; } = 144;
 

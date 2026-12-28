@@ -1,13 +1,14 @@
 # LolloViewer — by Lollo
 
-Visualizzatore locale di immagini per Windows 10/11 x64. La cartella sorgente viene letta senza modificare le immagini. «Salva copia» copia i byte originali nella destinazione; quando un nome è occupato crea `nome (1).jpg`, `nome (2).jpg` e così via.
+Visualizzatore locale di immagini per Windows 10/11 x64. Le operazioni di visualizzazione leggono la cartella sorgente. «Salva copia» copia i byte originali nella destinazione; quando un nome è occupato crea `nome (1).jpg`, `nome (2).jpg` e così via.
 
 ## Avvio
 
 - **Versione portatile autonoma:** estrai lo ZIP in una cartella e apri `LolloViewer.exe`. Porta con te l'intera cartella; non serve installare .NET.
 - **Versione compatta:** estrai lo ZIP in una cartella e apri `LolloViewer.exe`. Richiede **.NET Desktop Runtime 8 x64** sul PC.
 - Al primo avvio premi «Apri cartella», poi seleziona la cartella di destinazione al primo «Salva copia». Usa frecce sinistra/destra o i pulsanti. `S` salva una copia. I tasti si cambiano in «Impostazioni».
-- Ogni nuova foto viene adattata alla finestra. «100%» mostra i pixel reali; `+`, `−` e «Adatta» regolano la foto corrente.
+- In «Impostazioni → Apri foto» scegli «Adatta alla finestra» o «Dimensione originale (100%)». I pulsanti di zoom agiscono sulla foto corrente.
+- In vista singola, `Canc` sposta la foto corrente nel Cestino e apre la successiva, se disponibile. Per saltare la conferma togli la spunta a «Chiedi conferma prima di spostare nel Cestino (Canc)».
 - «Galleria» mostra le foto in ordine alfabetico in pagine da 60 icone. La dimensione delle icone è configurabile (96, 144, 192, 256 pixel) e resta salvata. Spunta le foto desiderate, oppure premi «Seleziona tutte», poi «Copia selezionate». La selezione resta attiva passando fra pagine.
 - La copia salta i duplicati con contenuto identico (SHA-256), anche con nomi diversi. Se il nome coincide ma i contenuti differiscono, usa un suffisso progressivo. Il riepilogo della copia multipla indica copiate, duplicate saltate ed errori.
 

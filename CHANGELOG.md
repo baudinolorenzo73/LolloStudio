@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 1.0.2
+
+- LolloViewer visualizza la prima foto già all’apertura. Impostazioni permette di scegliere Adatta alla finestra oppure Dimensione originale (100%).
+- In LolloViewer, Canc sposta la foto corrente nel Cestino e passa alla successiva. La conferma è attiva per impostazione predefinita e si può disattivare.
+- La notifica di avvio di ScreenAI mostra Ctrl+Alt+R per avviare e fermare la registrazione video.
+
 ## 1.0.1
 
 - Installer unico EXE autonomo per l’utente Windows, oltre al pacchetto ZIP autonomo.

@@ -20,6 +20,8 @@ public partial class SettingsWindow : Window
         PreviousBox.SelectedItem = settings.PreviousKey;
         NextBox.SelectedItem = settings.NextKey;
         SaveBox.SelectedItem = settings.SaveKey;
+        OpenModeBox.SelectedIndex = settings.FitToWindow ? 0 : 1;
+        ConfirmDeleteBox.IsChecked = settings.ConfirmDelete;
     }
     private static void Browse(System.Windows.Controls.TextBox box)
     {
@@ -39,7 +41,7 @@ public partial class SettingsWindow : Window
         var keys = new[] { PreviousBox.SelectedItem as string, NextBox.SelectedItem as string, SaveBox.SelectedItem as string };
         if (keys.Any(string.IsNullOrWhiteSpace) || keys.Distinct().Count() != 3)
         { ErrorLabel.Text = "Scegli tre scorciatoie diverse."; return; }
-        if (!Directory.Exists(SourceBox.Text)) { ErrorLabel.Text = "La cartella immagini non esiste."; return; }
+        if (!string.IsNullOrWhiteSpace(SourceBox.Text) && !Directory.Exists(SourceBox.Text)) { ErrorLabel.Text = "La cartella immagini non esiste."; return; }
         if (!string.IsNullOrWhiteSpace(DestinationBox.Text) && !Directory.Exists(DestinationBox.Text))
         { ErrorLabel.Text = "La cartella delle copie non esiste."; return; }
         settings.SourceFolder = SourceBox.Text;
@@ -47,6 +49,8 @@ public partial class SettingsWindow : Window
         settings.PreviousKey = keys[0]!;
         settings.NextKey = keys[1]!;
         settings.SaveKey = keys[2]!;
+        settings.FitToWindow = OpenModeBox.SelectedIndex == 0;
+        settings.ConfirmDelete = ConfirmDeleteBox.IsChecked == true;
         try { settings.Save(); DialogResult = true; }
         catch (Exception ex) { ErrorLabel.Text = "Impossibile salvare: " + ex.Message; }
     }

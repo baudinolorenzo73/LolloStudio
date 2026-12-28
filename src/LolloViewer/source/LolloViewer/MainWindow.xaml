@@ -28,7 +28,7 @@
       </StackPanel>
     </Border>
     <Grid ClipToBounds="True">
-      <ScrollViewer x:Name="ImageScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="#101923" SizeChanged="ImageScroll_SizeChanged">
+      <ScrollViewer x:Name="ImageScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="#101923" ScrollChanged="ImageScroll_ScrollChanged">
         <Image x:Name="DisplayedImage" Stretch="None" HorizontalAlignment="Center" VerticalAlignment="Center" SnapsToDevicePixels="True"/>
       </ScrollViewer>
       <StackPanel x:Name="CodecPanel" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#243549" Margin="20">

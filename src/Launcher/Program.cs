@@ -29,7 +29,7 @@ internal sealed class Dashboard : Form
 
     public Dashboard()
     {
-        Text = "LolloStudio 1.0.1 · by Lollo";
+        Text = "LolloStudio 1.0.2 · by Lollo";
         BackColor = bg; ForeColor = Color.WhiteSmoke; Font = new Font("Segoe UI", 11);
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = new Size(640, 480); Size = new Size(800, 570);

@@ -97,9 +97,11 @@ internal sealed class MainForm : Form
             MessageBox.Show("Ctrl+Alt+R è già in uso. Usa il menu dell'icona per registrare.", "ScreenAI", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         try { StartupManager.Apply(_settings.StartWithWindows); }
         catch (Exception ex) { _tray.ShowBalloonTip(3500, "Avvio automatico non aggiornato", ex.Message, ToolTipIcon.Warning); }
-        _tray.ShowBalloonTip(2500, "ScreenAI attivo", _settings.EnableAiAnalysis
-            ? "Premi Ctrl+Alt+S per catturare e analizzare."
-            : "Premi Ctrl+Alt+S per salvare uno screenshot.", ToolTipIcon.Info);
+        string captureHint = _settings.EnableAiAnalysis
+            ? "Ctrl+Alt+S per catturare e analizzare."
+            : "Ctrl+Alt+S per salvare uno screenshot.";
+        _tray.ShowBalloonTip(5000, "ScreenAI attivo",
+            captureHint + "\nCtrl+Alt+R per avviare o fermare il video.", ToolTipIcon.Info);
         // Initialize AI only when requested, not at Windows logon.
     }
 

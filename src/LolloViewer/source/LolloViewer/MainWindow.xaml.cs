@@ -26,7 +26,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        fit = true;
+        Loaded += (_, _) => ApplyZoom();
+        fit = settings.FitToWindow;
         foreach (var size in new[] { 96, 144, 192, 256 }) ThumbnailSizeBox.Items.Add(size);
         ThumbnailSizeBox.SelectedItem = new[] { 96, 144, 192, 256 }.Contains(settings.ThumbnailSize) ? settings.ThumbnailSize : 144;
         var args = Environment.GetCommandLineArgs().Skip(1).ToArray();
@@ -121,7 +122,7 @@ public partial class MainWindow : Window
             return;
         }
         var path = files[index];
-        fit = true;
+        fit = settings.FitToWindow;
         NameLabel.Text = Path.GetFileName(path);
         CounterLabel.Text = $"{index + 1} / {files.Count}";
         try
@@ -171,12 +172,14 @@ public partial class MainWindow : Window
     private void ApplyZoom()
     {
         if (currentBitmap is null) return;
-        var width = currentBitmap.PixelWidth;
-        var height = currentBitmap.PixelHeight;
+        var dpi = System.Windows.Media.VisualTreeHelper.GetDpi(DisplayedImage);
+        double width = currentBitmap.PixelWidth / dpi.DpiScaleX;
+        double height = currentBitmap.PixelHeight / dpi.DpiScaleY;
         if (fit)
         {
-            var viewWidth = Math.Max(1, ImageScroll.ViewportWidth - 8);
-            var viewHeight = Math.Max(1, ImageScroll.ViewportHeight - 8);
+            double viewWidth = ImageScroll.ViewportWidth - 8;
+            double viewHeight = ImageScroll.ViewportHeight - 8;
+            if (!(viewWidth > 0) || !(viewHeight > 0)) return;
             zoom = Math.Min(1, Math.Min(viewWidth / width, viewHeight / height));
         }
         DisplayedImage.Width = width * zoom;
@@ -189,6 +192,30 @@ public partial class MainWindow : Window
         if (files.Count == 0) return;
         index = (index + offset + files.Count) % files.Count;
         ShowCurrent();
+    }
+
+    private void RecycleCurrent()
+    {
+        if (index < 0 || index >= files.Count) return;
+        var path = files[index];
+        if (settings.ConfirmDelete && System.Windows.MessageBox.Show(this,
+                $"Spostare «{Path.GetFileName(path)}» nel Cestino?", "LolloViewer",
+                MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+            return;
+
+        try { RecycleBin.Move(path); }
+        catch (Exception ex)
+        {
+            StatusLabel.Text = "Spostamento nel Cestino non riuscito: " + ex.Message;
+            return;
+        }
+
+        files = files.Where(file => !string.Equals(file, path, StringComparison.OrdinalIgnoreCase)).ToArray();
+        selected.Remove(path);
+        index = Math.Min(index, files.Count - 1);
+        galleryPage = Math.Max(0, index) / PageSize;
+        ShowCurrent();
+        StatusLabel.Text = "Nel Cestino: " + Path.GetFileName(path);
     }
 
     private void SaveCurrent()
@@ -221,14 +248,25 @@ public partial class MainWindow : Window
     private void ZoomIn_Click(object sender, RoutedEventArgs e) { fit = false; zoom = Math.Min(16, zoom * 1.25); ApplyZoom(); }
     private void Fit_Click(object sender, RoutedEventArgs e) { fit = true; ApplyZoom(); }
     private void Actual_Click(object sender, RoutedEventArgs e) { fit = false; zoom = 1; ApplyZoom(); }
-    private void ImageScroll_SizeChanged(object sender, SizeChangedEventArgs e) { if (fit) ApplyZoom(); }
+    private void ImageScroll_ScrollChanged(object sender, ScrollChangedEventArgs e)
+    {
+        if (fit && (e.ViewportWidthChange != 0 || e.ViewportHeightChange != 0)) ApplyZoom();
+    }
     private void Settings_Click(object sender, RoutedEventArgs e)
     {
+        string previousFolder = settings.SourceFolder;
         var dialog = new SettingsWindow(settings) { Owner = this };
         if (dialog.ShowDialog() == true)
         {
-            fit = true;
-            OpenFolder(settings.SourceFolder);
+            if (!string.Equals(previousFolder, settings.SourceFolder, StringComparison.OrdinalIgnoreCase)
+                && Directory.Exists(settings.SourceFolder))
+                OpenFolder(settings.SourceFolder);
+            else
+            {
+                fit = settings.FitToWindow;
+                zoom = 1;
+                ApplyZoom();
+            }
         }
     }
     private void Codec_Click(object sender, RoutedEventArgs e)
@@ -240,6 +278,13 @@ public partial class MainWindow : Window
     {
         if (e.OriginalSource is System.Windows.Controls.TextBox) return;
         if (galleryVisible) return;
+        if (e.Key == System.Windows.Input.Key.Delete)
+        {
+            e.Handled = true;
+            if (!e.IsRepeat && System.Windows.Input.Keyboard.Modifiers == System.Windows.Input.ModifierKeys.None)
+                RecycleCurrent();
+            return;
+        }
         if (e.Key.ToString().Equals(settings.PreviousKey, StringComparison.OrdinalIgnoreCase)) { Move(-1); e.Handled = true; }
         else if (e.Key.ToString().Equals(settings.NextKey, StringComparison.OrdinalIgnoreCase)) { Move(1); e.Handled = true; }
         else if (e.Key.ToString().Equals(settings.SaveKey, StringComparison.OrdinalIgnoreCase)) { SaveCurrent(); e.Handled = true; }
