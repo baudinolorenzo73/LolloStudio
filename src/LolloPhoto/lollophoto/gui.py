@@ -33,6 +33,12 @@ class LolloPhotoGui:
     def __init__(self) -> None:
         self.root = tk.Tk()
         self.root.title('LolloPhoto Optimizer · 1.2.0 — Oltre il Sentiero')
+        module = Path(__file__).resolve()
+        for folder in (module.parents[1], module.parents[1] / ".." / ".."):
+            icon = folder / 'assets' / 'lollophoto.ico'
+            if os.name == 'nt' and icon.is_file():
+                self.root.iconbitmap(default=str(icon))
+                break
         self.root.geometry('1230x800')
         self.root.minsize(820, 600)
         self.root.configure(bg=BG)

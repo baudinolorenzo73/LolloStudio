@@ -6,7 +6,15 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>1.0.2</Version>
+    <Version>1.0.3</Version>
     <AssemblyName>LolloStudio</AssemblyName>
+    <ApplicationIcon Condition="Exists('../../assets/lollostudio.ico')">../../assets/lollostudio.ico</ApplicationIcon>
   </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../../assets/marchio-lollo.png" LogicalName="Brand.marchio-lollo.png" />
+    <EmbeddedResource Include="../../assets/screenai.ico" LogicalName="Brand.ScreenAI.ico" />
+    <EmbeddedResource Include="../../assets/lolloviewer.ico" LogicalName="Brand.LolloViewer.ico" />
+    <EmbeddedResource Include="../../assets/lollophoto.ico" LogicalName="Brand.LolloPhoto.ico" />
+    <EmbeddedResource Include="../../assets/windows.ico" LogicalName="Brand.Windows.ico" />
+  </ItemGroup>
 </Project>

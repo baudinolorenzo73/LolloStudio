@@ -31,9 +31,10 @@ foreach($item in @(@{Project=$screen;Dest='Modules\ScreenAI'},@{Project=$viewer;
   $dest=if($item.Dest){Join-Path $payload $item.Dest}else{$payload}
   Invoke-Checked 'dotnet' @('publish',$item.Project,'-c','Release','-r','win-x64','--self-contained','true','-p:PublishSingleFile=true','-p:IncludeNativeLibrariesForSelfExtract=true','-p:EnableCompressionInSingleFile=true','-p:DebugType=none','-o',$dest)
 }
+$photoIcon=Join-Path $PSScriptRoot 'assets\lollophoto.ico'
 $photoDist=Join-Path $payload 'Modules\LolloPhoto'
 Push-Location $photo
-try {Invoke-Checked $python @('-m','PyInstaller','--noconfirm','--clean','--onefile','--windowed','--name','LolloPhotoOptimizer','--paths','.','--hidden-import','PIL._webp','--distpath',$photoDist,'LolloPhoto_Start.py')} finally {Pop-Location}
+try {Invoke-Checked $python @('-m','PyInstaller','--noconfirm','--clean','--onefile','--windowed','--name','LolloPhotoOptimizer','--icon',$photoIcon,'--add-data',($photoIcon+';assets'),'--paths','.','--hidden-import','PIL._webp','--distpath',$photoDist,'LolloPhoto_Start.py')} finally {Pop-Location}
 Copy-Item 'installer\*' -Destination $out
 Copy-Item 'formats.txt' -Destination $payload
 Copy-Item 'README.md','CHANGELOG.md' -Destination $out

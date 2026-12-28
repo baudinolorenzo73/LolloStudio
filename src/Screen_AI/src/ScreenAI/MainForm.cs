@@ -21,6 +21,8 @@ internal sealed class MainForm : Form
 
     private ProviderManager _providers;
     private readonly NotifyIcon _tray;
+    private readonly ContextMenuStrip _menu;
+    private readonly Icon? _trayIcon;
     private AppSettings _settings;
     private bool _busy;
     private string _lastAnswer = string.Empty;
@@ -49,40 +51,86 @@ internal sealed class MainForm : Form
         WindowState = FormWindowState.Minimized;
         Opacity = 0;
 
-        var menu = new ContextMenuStrip { BackColor = Color.FromArgb(23, 37, 53), ForeColor = Color.FromArgb(236, 241, 245) };
-        _primaryMenuItem = new ToolStripMenuItem("Cattura / analizza ora (Ctrl+Alt+S)", null, async (_, _) => await FireAsync());
-        _repoAtlasMenuItem = new ToolStripMenuItem("Cattura idea per Repo Atlas", null, async (_, _) => await FireAsync(RepoAtlasExport.ArchivePrompt));
-        menu.Items.Add(_primaryMenuItem);
-        menu.Items.Add(_repoAtlasMenuItem);
-        _videoMenuItem = new ToolStripMenuItem("Avvia registrazione video (Ctrl+Alt+R)", null, async (_, _) => await ToggleVideoAsync());
-        menu.Items.Add(_videoMenuItem);
-        menu.Items.Add("Configurazione…", null, async (_, _) => await OpenSettingsAsync());
-        _verifyMenuItem = new ToolStripMenuItem("Verifica di nuovo i provider", null, async (_, _) => await ShowProviderStatusAsync());
-        menu.Items.Add(_verifyMenuItem);
-        menu.Items.Add("Ultima risposta", null, (_, _) => ShowLastAnswer());
-        menu.Items.Add("Cronologia", null, (_, _) => ShowHistory());
-        menu.Items.Add("Apri LolloStudio", null, (_, _) =>
+        _menu = new ContextMenuStrip
         {
-            try
-            {
-                var exe = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "LolloStudio.exe"));
-                if (!File.Exists(exe)) throw new FileNotFoundException("LolloStudio non installato.");
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = true });
-            }
-            catch (Exception ex) { MessageBox.Show(ex.Message, "LolloStudio"); }
+            BackColor = Color.FromArgb(23, 37, 53), ForeColor = Color.FromArgb(236, 241, 245),
+            Renderer = new ToolStripProfessionalRenderer(new MenuColors()),
+            ImageScalingSize = new Size(18, 18)
+        };
+        _primaryMenuItem = MenuItem("Cattura / analizza ora", '\uE722', async (_, _) => await FireAsync(), "Ctrl+Alt+S");
+        _videoMenuItem = MenuItem("Avvia registrazione video", '\uE714', async (_, _) => await ToggleVideoAsync(), "Ctrl+Alt+R");
+        _repoAtlasMenuItem = MenuItem("Cattura idea per Repo Atlas", '\uE82D', async (_, _) => await FireAsync(RepoAtlasExport.ArchivePrompt));
+        _verifyMenuItem = MenuItem("Verifica di nuovo i provider", '\uE72C', async (_, _) => await ShowProviderStatusAsync());
+        _menu.Items.AddRange(new ToolStripItem[]
+        {
+            _primaryMenuItem,
+            _videoMenuItem,
+            _repoAtlasMenuItem,
+            new ToolStripSeparator(),
+            MenuItem("Ultima risposta", '\uE8BD', (_, _) => ShowLastAnswer()),
+            MenuItem("Cronologia", '\uE81C', (_, _) => ShowHistory()),
+            _verifyMenuItem,
+            new ToolStripSeparator(),
+            MenuItem("Configurazione…", '\uE713', async (_, _) => await OpenSettingsAsync()),
+            MenuItem("Apri LolloStudio", '\uE737', (_, _) => OpenStudio()),
+            MenuItem("Esci", '\uE8BB', (_, _) => Close())
         });
-        menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Esci", null, (_, _) => Close());
 
+        _trayIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         _tray = new NotifyIcon
         {
-            Icon = SystemIcons.Application,
+            Icon = _trayIcon ?? SystemIcons.Application,
             Text = "ScreenAI - Ctrl+Alt+S per analizzare",
             Visible = true,
-            ContextMenuStrip = menu
+            ContextMenuStrip = _menu
         };
         _tray.DoubleClick += async (_, _) => await FireAsync();
         UpdateModeUi();
+    }
+
+    private static ToolStripMenuItem MenuItem(string title, char symbol, EventHandler action, string? shortcut = null)
+    {
+        var bitmap = new Bitmap(18, 18);
+        using var graphics = Graphics.FromImage(bitmap);
+        using var font = new Font("Segoe MDL2 Assets", 14, GraphicsUnit.Pixel);
+        TextRenderer.DrawText(graphics, symbol.ToString(), font, new Rectangle(0, 0, 18, 18),
+            Color.FromArgb(94, 222, 239), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+        var item = new ToolStripMenuItem(title, bitmap, action);
+        if (shortcut is not null) item.ShortcutKeyDisplayString = shortcut;
+        item.Disposed += (_, _) => bitmap.Dispose();
+        return item;
+    }
+
+    private sealed class MenuColors : ProfessionalColorTable
+    {
+        private static readonly Color Surface = Color.FromArgb(23, 37, 53);
+        private static readonly Color Border = Color.FromArgb(52, 75, 97);
+        public override Color ToolStripDropDownBackground => Surface;
+        public override Color ImageMarginGradientBegin => Surface;
+        public override Color ImageMarginGradientMiddle => Surface;
+        public override Color ImageMarginGradientEnd => Surface;
+        public override Color MenuItemSelected => Border;
+        public override Color MenuItemBorder => Border;
+        public override Color MenuBorder => Border;
+        public override Color SeparatorDark => Border;
+        public override Color SeparatorLight => Surface;
+    }
+
+    private static void OpenStudio()
+    {
+        try
+        {
+            var exe = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "LolloStudio.exe"));
+            if (!File.Exists(exe)) throw new FileNotFoundException("LolloStudio non installato.");
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = true });
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "LolloStudio"); }
+    }
+
+    internal void RequestSettings()
+    {
+        try { BeginInvoke(new Action(async () => await OpenSettingsAsync())); }
+        catch (InvalidOperationException) { /* La finestra si sta chiudendo. */ }
     }
 
     protected override void OnLoad(EventArgs e)
@@ -267,8 +315,8 @@ internal sealed class MainForm : Form
     private void UpdateVideoUi()
     {
         _videoMenuItem.Text = _recorder.IsRecording
-            ? "Termina e salva registrazione (Ctrl+Alt+R)"
-            : "Avvia registrazione video (Ctrl+Alt+R)";
+            ? "Termina e salva registrazione"
+            : "Avvia registrazione video";
         if (_recorder.IsRecording) _tray.Text = "ScreenAI - REGISTRAZIONE IN CORSO";
         else _tray.Text = _settings.EnableAiAnalysis ? "ScreenAI - Ctrl+Alt+S per analizzare" : "ScreenAI - Ctrl+Alt+S per catturare";
     }
@@ -394,8 +442,8 @@ internal sealed class MainForm : Form
     private void UpdateModeUi()
     {
         _primaryMenuItem.Text = _settings.EnableAiAnalysis
-            ? "Cattura / analizza ora (Ctrl+Alt+S)"
-            : "Cattura screenshot (Ctrl+Alt+S)";
+            ? "Cattura / analizza ora"
+            : "Cattura screenshot";
         _repoAtlasMenuItem.Enabled = _settings.EnableAiAnalysis;
         _verifyMenuItem.Enabled = _settings.EnableAiAnalysis;
         _tray.Text = _settings.EnableAiAnalysis ? "ScreenAI - Ctrl+Alt+S per analizzare" : "ScreenAI - Ctrl+Alt+S per catturare";
@@ -434,6 +482,8 @@ internal sealed class MainForm : Form
         _recorder.Dispose();
         _tray.Visible = false;
         _tray.Dispose();
+        _menu.Dispose();
+        _trayIcon?.Dispose();
         _providers.Dispose();
         base.OnFormClosing(e);
     }

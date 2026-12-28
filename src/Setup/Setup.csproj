@@ -5,8 +5,9 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>1.0.2</Version>
+    <Version>1.0.3</Version>
     <AssemblyName>LolloStudio-Setup</AssemblyName>
+    <ApplicationIcon Condition="Exists('../../assets/lollostudio.ico')">../../assets/lollostudio.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="$(InstallerPayload)" LogicalName="LolloStudio.Payload.zip" />

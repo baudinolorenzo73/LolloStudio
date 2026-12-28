@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 1.0.3
+
+- Marchio ufficiale «Oltre il Sentiero — con Lollo» nel launcher, con icone coordinate per eseguibili e installer.
+- Icone per i pulsanti Avvia, Apri e Impostazioni nel launcher e per i comandi di LolloViewer.
+- Menu ScreenAI con icone e scorciatoie nell’area di notifica. Il launcher può aprire la configurazione anche con ScreenAI già attivo.
+
 ## 1.0.2
 
 - LolloViewer visualizza la prima foto già all’apertura. Impostazioni permette di scegliere Adatta alla finestra oppure Dimensione originale (100%).
