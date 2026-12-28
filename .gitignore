@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+**/__pycache__/
+**/.pytest_cache/
+**/dist/
+**/build/
+builds/
+.build-venv/
+*.spec
+*.user
+.env
+*.env
+!*.env.example
+*.pfx
+*.key

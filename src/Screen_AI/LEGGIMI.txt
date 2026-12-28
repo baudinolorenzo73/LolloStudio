@@ -1,0 +1,20 @@
+CREA ZIP SORGENTI SCREENAI - by Lollo
+
+USO RAPIDO
+1. Estrai questo pacchetto in una cartella.
+2. Trascina la cartella completa di ScreenAI sul file BAT.
+   In alternativa, fai doppio clic sul BAT e scegli la cartella.
+3. Lo ZIP viene creato accanto alla cartella originale.
+
+VENGONO ESCLUSI
+- EXE, DLL, PDB e altri programmi compilati.
+- Cartelle bin, obj, publish, build, dist, cache e pacchetti scaricati.
+- ZIP, APK, archivi e file temporanei.
+- open.env, .env e secrets.json, per non condividere chiavi API.
+
+VENGONO CONSERVATI
+- Sorgenti, file .csproj e soluzione .sln.
+- BAT e PowerShell necessari alla compilazione.
+- README, specifiche e open.env.example.
+
+Il programma non modifica la cartella originale.

@@ -1,0 +1,80 @@
+param([switch]$NoLaunch,[switch]$NoDefaultApps)
+$ErrorActionPreference = 'Stop'
+$root = Join-Path $env:LOCALAPPDATA 'Programs\LolloStudio'
+$legacyRun = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name ScreenAI -ErrorAction SilentlyContinue).ScreenAI
+$source = Join-Path $PSScriptRoot 'payload'
+$required = @('LolloStudio.exe','Modules\ScreenAI\ScreenAI.exe','Modules\LolloViewer\LolloViewer.exe','Modules\LolloPhoto\LolloPhotoOptimizer.exe')
+foreach($file in $required){ if(!(Test-Path -LiteralPath (Join-Path $source $file))){throw "Pacchetto incompleto: $file"} }
+if(Get-Process -Name ScreenAI,LolloViewer,LolloPhotoOptimizer,LolloStudio -ErrorAction SilentlyContinue){throw 'Chiudi LolloStudio, ScreenAI (menu vicino all orologio > Esci), LolloViewer e LolloPhoto prima di installare.'}
+# Stage complete payload before replacing application binaries; no user data is in this folder.
+$stage = "$root.installing"
+if(Test-Path $stage){throw "Cartella di installazione temporanea gia presente: $stage. Verificare e rinominare manualmente."}
+New-Item -ItemType Directory -Path $stage -Force | Out-Null
+Copy-Item -Path (Join-Path $source '*') -Destination $stage -Recurse -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Uninstall.ps1') -Destination $stage
+$old = "$root.previous-$(Get-Date -Format yyyyMMdd-HHmmssfff)"
+if(Test-Path $root){Move-Item -LiteralPath $root -Destination $old}
+try { Move-Item -LiteralPath $stage -Destination $root } catch { if(Test-Path $old){Move-Item -LiteralPath $old -Destination $root}; throw }
+$viewer = Join-Path $root 'Modules\LolloViewer\LolloViewer.exe'
+$screen = Join-Path $root 'Modules\ScreenAI\ScreenAI.exe'
+$launcher = Join-Path $root 'LolloStudio.exe'
+$photo = Join-Path $root 'Modules\LolloPhoto\LolloPhotoOptimizer.exe'
+function Set-RegValue([string]$path,[string]$name,[string]$value){
+  $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($path)
+  try {$key.SetValue($name,$value,[Microsoft.Win32.RegistryValueKind]::String)} finally {$key.Close()}
+}
+$progId = 'LolloStudio.Image'
+$base = 'Software\Classes\' + $progId
+Set-RegValue $base '' 'Immagine LolloViewer'
+Set-RegValue "$base\DefaultIcon" '' ('"' + $viewer + '",0')
+Set-RegValue "$base\shell\open\command" '' ('"' + $viewer + '" "%1"')
+Set-RegValue 'Software\Classes\Applications\LolloViewer.exe' 'FriendlyAppName' 'LolloViewer'
+Set-RegValue 'Software\Classes\Applications\LolloViewer.exe\shell\open\command' '' ('"' + $viewer + '" "%1"')
+$cap = 'Software\LolloStudio\LolloViewer\Capabilities'
+Set-RegValue $cap 'ApplicationName' 'LolloViewer'
+Set-RegValue $cap 'ApplicationDescription' 'Visualizzatore immagini LolloStudio'
+Set-RegValue $cap 'ApplicationIcon' ('"' + $viewer + '",0')
+$extensions = (Get-Content -LiteralPath (Join-Path $root 'formats.txt')) | Where-Object { $_ -match '^\.[a-z0-9]+$' }
+foreach($ext in $extensions){
+  Set-RegValue "$cap\FileAssociations" $ext $progId
+  Set-RegValue "Software\Classes\$ext\OpenWithProgids" $progId ''
+  Set-RegValue 'Software\Classes\Applications\LolloViewer.exe\SupportedTypes' $ext ''
+}
+Set-RegValue 'Software\RegisteredApplications' 'LolloViewer' $cap
+# Preserve ScreenAI configuration; change only explicitly requested startup setting.
+$settingsFile = Join-Path $env:LOCALAPPDATA 'ScreenAI\settings.json'
+New-Item -ItemType Directory -Path (Split-Path $settingsFile) -Force | Out-Null
+if(Test-Path $settingsFile){
+  $config = Get-Content -LiteralPath $settingsFile -Raw | ConvertFrom-Json
+  if($null -eq $config){throw 'Configurazione ScreenAI non leggibile. Nessuna sovrascrittura.'}
+  Copy-Item -LiteralPath $settingsFile -Destination "$settingsFile.pre-lollostudio-$(Get-Date -Format yyyyMMdd-HHmmssfff).bak"
+}else{$config = [pscustomobject]@{}}
+# Migrate a local existing open.env if the old startup path is known. Never print keys.
+$envFile = Join-Path (Split-Path $settingsFile) 'open.env'
+if(!(Test-Path $envFile) -and $legacyRun -match '^"([^"]+\\ScreenAI\.exe)"'){
+  $legacyExe = $Matches[1]
+  $legacyEnv = Join-Path (Split-Path $legacyExe) 'open.env'
+  # If upgrading a prior suite, it was moved to the backup installation directory.
+  if(!(Test-Path $legacyEnv) -and $legacyExe.StartsWith($root + '\',[StringComparison]::OrdinalIgnoreCase) -and (Test-Path $old)){
+    $legacyEnv = Join-Path $old 'Modules\ScreenAI\open.env'
+  }
+  if(Test-Path -LiteralPath $legacyEnv){Copy-Item -LiteralPath $legacyEnv -Destination $envFile}
+}
+$config | Add-Member -NotePropertyName StartWithWindows -NotePropertyValue $true -Force
+[System.IO.File]::WriteAllText($settingsFile,($config | ConvertTo-Json -Depth 50), (New-Object System.Text.UTF8Encoding($false)))
+Set-RegValue 'Software\Microsoft\Windows\CurrentVersion\Run' 'ScreenAI' ('"' + $screen + '" --startup')
+$shell = New-Object -ComObject WScript.Shell
+$start = Join-Path ([Environment]::GetFolderPath('Programs')) 'LolloStudio'
+New-Item -ItemType Directory -Path $start -Force | Out-Null
+foreach($item in @(@{Name='LolloStudio';Exe=$launcher},@{Name='ScreenAI';Exe=$screen},@{Name='LolloViewer';Exe=$viewer},@{Name='LolloPhoto';Exe=$photo})){
+  $lnk = $shell.CreateShortcut((Join-Path $start ($item.Name+'.lnk')))
+  $lnk.TargetPath=$item.Exe; $lnk.WorkingDirectory=Split-Path $item.Exe; $lnk.Save()
+}
+$lnk=$shell.CreateShortcut((Join-Path $start 'Disinstalla LolloStudio.lnk'))
+$lnk.TargetPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+$lnk.Arguments = '-NoProfile -ExecutionPolicy RemoteSigned -File "' + (Join-Path $root 'Uninstall.ps1') + '"'; $lnk.Save()
+Write-Host "Installato: $root"
+Write-Host 'ScreenAI impostato per avviarsi con Windows. Per cambiare: icona ScreenAI > Configurazione.'
+Write-Host 'Scegli LolloViewer nelle App predefinite, per ciascun formato. Windows richiede la scelta esplicita.'
+if(!$NoLaunch){Start-Process -FilePath $screen -ArgumentList '--startup' -WorkingDirectory (Split-Path $screen); Start-Process -FilePath $launcher -WorkingDirectory $root}
+if(!$NoDefaultApps){Start-Process 'ms-settings:defaultapps'}
