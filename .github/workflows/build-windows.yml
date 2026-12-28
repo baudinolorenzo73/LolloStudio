@@ -1,0 +1,28 @@
+name: Compila LolloStudio Windows x64
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.15'
+      - name: Compila e testa
+        shell: powershell
+        run: .\Build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LolloStudio-Windows-x64
+          path: |
+            builds/*.zip
+            builds/*-setup/LolloStudio-Setup.exe
+          if-no-files-found: error

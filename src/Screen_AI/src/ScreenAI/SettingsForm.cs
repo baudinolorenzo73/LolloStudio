@@ -282,7 +282,7 @@ internal sealed class SettingsForm : Form
         Row(options, "Appunti", _copy);
         Row(options, "Cronologia", _history);
         Row(options, "Domanda", _remember);
-        Row(options, "Privacy", Note("Per controllare e oscurare dati sensibili lascia attiva l'anteprima. Per avere solo gli appunti, disattiva la finestra della risposta e attiva la copia automatica. Le due opzioni sono indipendenti. Disabilitare la cronologia non cancella quella già presente. Le chiavi rimangono in open.env."));
+        Row(options, "Privacy", Note("Per controllare e oscurare dati sensibili lascia attiva l'anteprima. Per avere solo gli appunti, disattiva la finestra della risposta e attiva la copia automatica. Le due opzioni sono indipendenti. Disabilitare la cronologia non cancella quella già presente. Il file open.env nella cartella dati è protetto da Windows DPAPI."));
         var folder = new Button { Text = "Apri cartella impostazioni e cronologia", AutoSize = true };
         folder.Click += (_, _) =>
         {
@@ -297,7 +297,7 @@ internal sealed class SettingsForm : Form
         Row(diagnostics, "Stato attuale", _status);
         var test = new Button { Text = "Verifica ora con queste impostazioni", AutoSize = true };
         Row(diagnostics, "Test", test);
-        Row(diagnostics, "Chiavi", Note($"File letto: {EnvFile.DefaultPath}\nIl test rilegge il file e usa le scelte della scheda IA. Non invia lo schermo e non cambia la sessione attiva: per applicare premi Salva e applica. Dal menu dell'icona, Verifica di nuovo i provider aggiorna la sessione e rilegge open.env."));
+        Row(diagnostics, "Chiavi", Note($"Configurazione API: {EnvFile.DefaultPath}\nIl test rilegge il file e usa le scelte della scheda IA. Non invia lo schermo e non cambia la sessione attiva: per applicare premi Salva e applica. Dal menu dell'icona, Verifica di nuovo i provider aggiorna la sessione e rilegge open.env."));
         test.Click += async (_, _) =>
         {
             _testing = true;

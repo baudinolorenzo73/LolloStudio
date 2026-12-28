@@ -17,7 +17,8 @@ internal static class EnvFile
         var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         if (!File.Exists(path)) return values;
 
-        foreach (string rawLine in File.ReadLines(path))
+        using var reader = new StringReader(OperatingSystem.IsWindows() ? CredentialStorage.Read(path) : File.ReadAllText(path));
+        while (reader.ReadLine() is { } rawLine)
         {
             string line = rawLine.Trim();
             if (line.Length == 0 || line.StartsWith('#')) continue;

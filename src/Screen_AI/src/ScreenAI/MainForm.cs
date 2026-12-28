@@ -37,6 +37,11 @@ internal sealed class MainForm : Form
     public MainForm()
     {
         _settings = AppSettings.Load();
+        try { CredentialStorage.ProtectLocalFile(Path.Combine(AppSettings.DataDirectory, "open.env")); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException)
+        {
+            MessageBox.Show("Impossibile proteggere open.env. Verifica i permessi del file.", "ScreenAI", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
         _providers = new ProviderManager(_settings);
         Text = "ScreenAI";
         ShowInTaskbar = false;
@@ -44,7 +49,7 @@ internal sealed class MainForm : Form
         WindowState = FormWindowState.Minimized;
         Opacity = 0;
 
-        var menu = new ContextMenuStrip();
+        var menu = new ContextMenuStrip { BackColor = Color.FromArgb(23, 37, 53), ForeColor = Color.FromArgb(236, 241, 245) };
         _primaryMenuItem = new ToolStripMenuItem("Cattura / analizza ora (Ctrl+Alt+S)", null, async (_, _) => await FireAsync());
         _repoAtlasMenuItem = new ToolStripMenuItem("Cattura idea per Repo Atlas", null, async (_, _) => await FireAsync(RepoAtlasExport.ArchivePrompt));
         menu.Items.Add(_primaryMenuItem);

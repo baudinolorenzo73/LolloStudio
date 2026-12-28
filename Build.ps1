@@ -6,7 +6,7 @@ function Invoke-Checked([string]$exe,[string[]]$arguments) {
   if($LASTEXITCODE -ne 0){throw "$exe non riuscito (codice $LASTEXITCODE)"}
 }
 if(!(Get-Command dotnet -ErrorAction SilentlyContinue)){throw 'Installa .NET SDK 8 x64: https://dotnet.microsoft.com/download/dotnet/8.0'}
-if(!(Get-Command py -ErrorAction SilentlyContinue)){throw 'Installa Python 3.11/3.12 x64 con Python Launcher: https://www.python.org/downloads/windows/'}
+if(!(Get-Command py -ErrorAction SilentlyContinue)){throw 'Installa Python 3.15 x64 con Python Launcher: https://www.python.org/downloads/windows/'}
 $out=Join-Path $PSScriptRoot 'builds\LolloStudio-Windows-x64'
 $payload=Join-Path $out 'payload'
 # Stage a new build, never overwrite a prior distribution until explicitly moved.
@@ -18,9 +18,9 @@ $launcher='src/Launcher/LolloStudio.csproj'
 $photo=Join-Path $PSScriptRoot 'src\LolloPhoto'
 $venv=Join-Path $PSScriptRoot '.build-venv'
 # Python isolation. No global pip changes.
-Invoke-Checked 'py' @('-3','-m','venv',$venv)
+Invoke-Checked 'py' @('-3.15','-m','venv',$venv)
 $python=Join-Path $venv 'Scripts\python.exe'
-Invoke-Checked $python @('-m','pip','install','-r',(Join-Path $photo 'requirements.txt'),'pyinstaller','pytest')
+Invoke-Checked $python @('-m','pip','install','-r',(Join-Path $photo 'requirements.txt'),'pyinstaller==6.22.3','pytest==9.2.0')
 if(!$SkipTests){
   Invoke-Checked 'dotnet' @('run','--project','src/LolloViewer/source/LolloViewer.Tests/LolloViewer.Tests.csproj','-c','Release')
   Invoke-Checked 'dotnet' @('run','--project','src/Screen_AI/tests/ScreenAI.CoreTests.csproj','-c','Release')
@@ -36,8 +36,12 @@ Push-Location $photo
 try {Invoke-Checked $python @('-m','PyInstaller','--noconfirm','--clean','--onefile','--windowed','--name','LolloPhotoOptimizer','--paths','.','--hidden-import','PIL._webp','--distpath',$photoDist,'LolloPhoto_Start.py')} finally {Pop-Location}
 Copy-Item 'installer\*' -Destination $out
 Copy-Item 'formats.txt' -Destination $payload
-Copy-Item 'README.md' -Destination $out
+Copy-Item 'README.md','CHANGELOG.md' -Destination $out
 foreach($file in @('LolloStudio.exe','Modules\ScreenAI\ScreenAI.exe','Modules\LolloViewer\LolloViewer.exe','Modules\LolloPhoto\LolloPhotoOptimizer.exe')){if(!(Test-Path (Join-Path $payload $file))){throw "EXE mancante: $file"}}
 Write-Host "Pacchetto generato: $out"
 Compress-Archive -Path (Join-Path $out '*') -DestinationPath "$out.zip"
 Write-Host "ZIP installabile: $out.zip"
+
+$setup = "$out-setup"
+Invoke-Checked 'dotnet' @('publish','src/Setup/Setup.csproj','-c','Release','-r','win-x64','--self-contained','true','-p:PublishSingleFile=true','-p:IncludeNativeLibrariesForSelfExtract=true','-p:EnableCompressionInSingleFile=true','-p:DebugType=none',"-p:InstallerPayload=$out.zip",'-o',$setup)
+Write-Host "Installer unico: $setup\LolloStudio-Setup.exe"

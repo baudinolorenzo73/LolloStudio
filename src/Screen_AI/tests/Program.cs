@@ -11,6 +11,14 @@ try
     var parsed = EnvFile.Load(temporary);
     Assert(parsed["GOOGLE_API_KEY"] == "test-google" && parsed["GROQ_API_KEY"] == "test-groq", "lettura open.env anche con virgoletta non chiusa");
 
+    if (OperatingSystem.IsWindows())
+    {
+        CredentialStorage.ProtectLocalFile(temporary);
+        var protectedContents = File.ReadAllText(temporary);
+        CredentialStorage.ProtectLocalFile(temporary);
+        Assert(protectedContents.StartsWith(CredentialStorage.Header) && !protectedContents.Contains("test-google") && protectedContents == File.ReadAllText(temporary) && EnvFile.Load(temporary)["GOOGLE_API_KEY"] == "test-google", "archivio DPAPI leggibile e migrazione idempotente");
+    }
+
     var settings = JsonSerializer.Deserialize<AppSettings>("{\"Prompt\":\"Domanda precedente\"}")!;
     Assert(settings.Provider == "Auto" && settings.CopyToClipboard && settings.SaveHistory &&
            settings.AutoStartOllama && settings.EnableSounds && settings.EnableAiAnalysis &&

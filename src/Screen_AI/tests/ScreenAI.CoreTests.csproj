@@ -7,8 +7,12 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../src/ScreenAI/AppSettings.cs" Link="AppSettings.cs" />
+    <Compile Include="../src/ScreenAI/CredentialStorage.cs" Link="CredentialStorage.cs" />
     <Compile Include="../src/ScreenAI/EnvFile.cs" Link="EnvFile.cs" />
     <Compile Include="../src/ScreenAI/ProviderManager.cs" Link="ProviderManager.cs" />
     <Compile Include="../src/ScreenAI/RepoAtlasExport.cs" Link="RepoAtlasExport.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
   </ItemGroup>
 </Project>

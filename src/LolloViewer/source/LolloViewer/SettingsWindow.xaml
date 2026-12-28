@@ -1,4 +1,4 @@
-<Window x:Class="LolloViewer.SettingsWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Impostazioni — LolloViewer" Width="650" Height="340" MinWidth="570" ResizeMode="NoResize" Background="#22252C" Foreground="#F0F0F0" WindowStartupLocation="CenterOwner">
+<Window x:Class="LolloViewer.SettingsWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Impostazioni — LolloViewer" Width="650" Height="340" MinWidth="570" ResizeMode="NoResize" Background="#172535" Foreground="#F0F0F0" WindowStartupLocation="CenterOwner">
   <StackPanel Margin="18">
     <TextBlock Text="Cartella immagini"/><DockPanel Margin="0,4,0,10"><Button DockPanel.Dock="Right" Content="Sfoglia" Click="Source_Click"/><TextBox x:Name="SourceBox" VerticalContentAlignment="Center"/></DockPanel>
     <TextBlock Text="Cartella delle copie"/><DockPanel Margin="0,4,0,10"><Button DockPanel.Dock="Right" Content="Sfoglia" Click="Destination_Click"/><TextBox x:Name="DestinationBox" VerticalContentAlignment="Center"/></DockPanel>

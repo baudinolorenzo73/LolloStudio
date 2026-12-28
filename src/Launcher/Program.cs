@@ -15,9 +15,9 @@ internal static class Program
 
 internal sealed class Dashboard : Form
 {
-    private readonly Color bg = Color.FromArgb(17, 22, 30);
-    private readonly Color panel = Color.FromArgb(32, 41, 52);
-    private readonly Color accent = Color.FromArgb(110, 231, 183);
+    private readonly Color bg = Color.FromArgb(16, 25, 35);
+    private readonly Color panel = Color.FromArgb(23, 37, 53);
+    private readonly Color accent = Color.FromArgb(53, 213, 228);
     private readonly Label status = new() { Dock = DockStyle.Fill, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft };
     private static string Root => AppContext.BaseDirectory;
     private static string Module(string module, string exe) => Path.Combine(Root, "Modules", module, exe);
@@ -29,7 +29,7 @@ internal sealed class Dashboard : Form
 
     public Dashboard()
     {
-        Text = "LolloStudio 1.0 · by Lollo";
+        Text = "LolloStudio 1.0.1 · by Lollo";
         BackColor = bg; ForeColor = Color.WhiteSmoke; Font = new Font("Segoe UI", 11);
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = new Size(640, 480); Size = new Size(800, 570);
@@ -38,7 +38,7 @@ internal sealed class Dashboard : Form
         page.Controls.Add(new Label { Text="LolloStudio\nOltre il Sentiero — con Lollo", Font=new Font("Segoe UI", 17, FontStyle.Bold), ForeColor=accent, Dock=DockStyle.Fill },0,0);
         page.Controls.Add(Card("ScreenAI", "Screenshot · analisi IA · registrazione video", "Avvia", () => { if (!IsRunning("ScreenAI")) Launch(Module("ScreenAI","ScreenAI.exe")); RefreshStatus(); }),0,1);
         page.Controls.Add(Card("LolloViewer", "Visualizzazione rapida · galleria · copia foto", "Apri", () => Launch(Module("LolloViewer","LolloViewer.exe"))),0,2);
-        page.Controls.Add(Card("LolloPhoto", "Compressione · duplicati · panorami 360°", "Apri", () => Launch(Module("LolloPhoto","LolloPhotoOptimizer.exe"))),0,3);
+        page.Controls.Add(Card("LolloPhoto", "Conversione WebP · compressione · duplicati · panorami 360°", "Apri", () => Launch(Module("LolloPhoto","LolloPhotoOptimizer.exe"))),0,3);
         page.Controls.Add(Card("Windows", "Scegli LolloViewer come app predefinita", "Impostazioni", () => Launch("ms-settings:defaultapps")),0,4);
         page.Controls.Add(status,0,5);
         Controls.Add(page);
