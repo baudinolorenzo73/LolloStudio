@@ -18,7 +18,9 @@ Chiudi i moduli già aperti. In ScreenAI usa **Esci** dal menu dell’area di no
 
 ## LolloConvert
 
-La quarta scheda apre un eseguibile esterno. Al primo avvio, seleziona `LolloConvert.exe`. Per cambiare il percorso, usa **Menu → Collega LolloConvert…**. Il menu contiene anche **App predefinite di Windows…**. Il setup include ScreenAI, LolloViewer e LolloPhoto.
+Il setup include LolloConvert. Aprilo dalla quarta scheda o dal menu Start per unire PDF, estrarre o ruotare pagine, esportare il testo e convertire immagini, TXT e DOCX in PDF. I DOCX vengono impaginati come testo e i risultati vengono salvati in nuovi file.
+
+**Menu → App predefinite di Windows…** apre le associazioni di Windows. Il vecchio collegamento a un EXE esterno resta disponibile se si usa un launcher privo del modulo.
 
 ## Impostazioni e API
 

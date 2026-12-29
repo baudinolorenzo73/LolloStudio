@@ -1,7 +1,7 @@
 $ErrorActionPreference='Stop'
 $root=Join-Path $env:LOCALAPPDATA 'Programs\LolloStudio'
 if((Read-Host 'Eliminare i programmi LolloStudio? Le foto e le configurazioni rimangono. Scrivi SI') -ne 'SI'){return}
-if(Get-Process -Name ScreenAI,LolloViewer,LolloPhotoOptimizer,LolloStudio -ErrorAction SilentlyContinue){throw 'Prima chiudi i moduli LolloStudio.'}
+if(Get-Process -Name ScreenAI,LolloViewer,LolloPhotoOptimizer,LolloConvert,LolloStudio -ErrorAction SilentlyContinue){throw 'Prima chiudi i moduli LolloStudio.'}
 $run='HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $value=(Get-ItemProperty -Path $run -Name ScreenAI -ErrorAction SilentlyContinue).ScreenAI
 if($value -and $value.Contains((Join-Path $root 'Modules\ScreenAI\ScreenAI.exe'))){Remove-ItemProperty -Path $run -Name ScreenAI -ErrorAction SilentlyContinue}

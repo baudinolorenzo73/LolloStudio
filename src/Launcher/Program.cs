@@ -20,6 +20,7 @@ internal sealed class Dashboard : Form
     private readonly Color accent = Color.FromArgb(93, 229, 174);
     private const string LauncherSettingsKey = @"Software\LolloStudio\Launcher";
     private const string ConvertPathSetting = "LolloConvertPath";
+    private static string BundledConverter => Module("LolloConvert", "LolloConvert.exe");
     private readonly Icon? windowIcon;
     private readonly Label status = new() { Dock = DockStyle.Fill, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft };
     private static string Root => AppContext.BaseDirectory;
@@ -32,7 +33,7 @@ internal sealed class Dashboard : Form
 
     public Dashboard()
     {
-        Text = "LolloStudio 1.0.5 · by Lollo";
+        Text = "LolloStudio 1.0.6 · by Lollo";
         windowIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Icon = windowIcon;
         Disposed += (_, _) => windowIcon?.Dispose();
@@ -80,13 +81,19 @@ internal sealed class Dashboard : Form
         var suite = new ToolStripMenuItem("&Menu");
         suite.DropDownItems.Add("App predefinite di Windows…", null,
             (_, _) => RunAction(() => Launch("ms-settings:defaultapps")));
-        suite.DropDownItems.Add("Collega LolloConvert…", null, (_, _) => RunAction(SelectConverter));
+        if (!File.Exists(BundledConverter))
+            suite.DropDownItems.Add("Collega LolloConvert…", null, (_, _) => RunAction(SelectConverter));
         menu.Items.Add(suite);
         return menu;
     }
 
     private void OpenConverter()
     {
+        if (File.Exists(BundledConverter))
+        {
+            Launch(BundledConverter);
+            return;
+        }
         using var settings = Registry.CurrentUser.OpenSubKey(LauncherSettingsKey);
         if (settings?.GetValue(ConvertPathSetting) is string saved && File.Exists(saved))
         {

@@ -3,9 +3,9 @@ $ErrorActionPreference = 'Stop'
 $root = Join-Path $env:LOCALAPPDATA 'Programs\LolloStudio'
 $legacyRun = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name ScreenAI -ErrorAction SilentlyContinue).ScreenAI
 $source = Join-Path $PSScriptRoot 'payload'
-$required = @('LolloStudio.exe','Modules\ScreenAI\ScreenAI.exe','Modules\LolloViewer\LolloViewer.exe','Modules\LolloPhoto\LolloPhotoOptimizer.exe')
+$required = @('LolloStudio.exe','Modules\ScreenAI\ScreenAI.exe','Modules\LolloViewer\LolloViewer.exe','Modules\LolloPhoto\LolloPhotoOptimizer.exe','Modules\LolloConvert\LolloConvert.exe')
 foreach($file in $required){ if(!(Test-Path -LiteralPath (Join-Path $source $file))){throw "Pacchetto incompleto: $file"} }
-if(Get-Process -Name ScreenAI,LolloViewer,LolloPhotoOptimizer,LolloStudio -ErrorAction SilentlyContinue){throw 'Chiudi LolloStudio, ScreenAI (menu vicino all orologio > Esci), LolloViewer e LolloPhoto prima di installare.'}
+if(Get-Process -Name ScreenAI,LolloViewer,LolloPhotoOptimizer,LolloConvert,LolloStudio -ErrorAction SilentlyContinue){throw 'Chiudi LolloStudio, ScreenAI (menu vicino all orologio > Esci), LolloViewer, LolloPhoto e LolloConvert prima di installare.'}
 # Validate the previous configuration before replacing binaries.
 $settingsFile = Join-Path $env:LOCALAPPDATA 'ScreenAI\settings.json'
 New-Item -ItemType Directory -Path (Split-Path $settingsFile) -Force | Out-Null
@@ -27,6 +27,7 @@ $viewer = Join-Path $root 'Modules\LolloViewer\LolloViewer.exe'
 $screen = Join-Path $root 'Modules\ScreenAI\ScreenAI.exe'
 $launcher = Join-Path $root 'LolloStudio.exe'
 $photo = Join-Path $root 'Modules\LolloPhoto\LolloPhotoOptimizer.exe'
+$convert = Join-Path $root 'Modules\LolloConvert\LolloConvert.exe'
 function Set-RegValue([string]$path,[string]$name,[string]$value){
   $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($path)
   try {$key.SetValue($name,$value,[Microsoft.Win32.RegistryValueKind]::String)} finally {$key.Close()}
@@ -77,7 +78,7 @@ if($config.StartWithWindows -ne $false){
 $shell = New-Object -ComObject WScript.Shell
 $start = Join-Path ([Environment]::GetFolderPath('Programs')) 'LolloStudio'
 New-Item -ItemType Directory -Path $start -Force | Out-Null
-foreach($item in @(@{Name='LolloStudio';Exe=$launcher},@{Name='ScreenAI';Exe=$screen},@{Name='LolloViewer';Exe=$viewer},@{Name='LolloPhoto';Exe=$photo})){
+foreach($item in @(@{Name='LolloStudio';Exe=$launcher},@{Name='ScreenAI';Exe=$screen},@{Name='LolloViewer';Exe=$viewer},@{Name='LolloPhoto';Exe=$photo},@{Name='LolloConvert';Exe=$convert})){
   $lnk = $shell.CreateShortcut((Join-Path $start ($item.Name+'.lnk')))
   $lnk.TargetPath=$item.Exe; $lnk.WorkingDirectory=Split-Path $item.Exe; $lnk.Save()
 }

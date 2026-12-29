@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 1.0.6
+
+- LolloConvert è incluso nell’installer Windows e si apre dalla quarta scheda o dal menu Start.
+- LolloConvert unisce PDF, estrae o ruota le pagine, esporta testo e converte immagini, TXT e DOCX in PDF.
+
 ## 1.0.5
 
 - La quarta scheda apre LolloConvert tramite il collegamento a un eseguibile esterno scelto dall’utente.
