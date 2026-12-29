@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 1.0.5
+
+- La quarta scheda apre LolloConvert tramite il collegamento a un eseguibile esterno scelto dall’utente.
+- Le app predefinite di Windows e la scelta dell’eseguibile LolloConvert sono nel menu del launcher.
+
 ## 1.0.4
 
 - LolloStudio adotta una skin scura con accenti verdi, marchio ufficiale e schede disposte in una griglia 2×2.

@@ -16,6 +16,10 @@ Chiudi i moduli già aperti. In ScreenAI usa **Esci** dal menu dell’area di no
 - **LolloViewer** permette di scegliere in Impostazioni se aprire le foto adattate o al 100%. In vista singola, `Canc` sposta la foto corrente nel Cestino. La conferma si può disattivare. LolloViewer è registrato tra le app predefinite. Dal launcher apri **Impostazioni** e assegna a LolloViewer i formati desiderati. JPG, PNG, BMP, TIFF, WebP, GIF (primo fotogramma) e ICO sono formati previsti. HEIC, AVIF e RAW dipendono dai codec Windows e dal file specifico.
 - **LolloPhoto** esporta in WebP. La ricerca di duplicati esatti usa SHA-256. Per i simili verifica l’anteprima prima di spostare file in quarantena.
 
+## LolloConvert
+
+La quarta scheda apre un eseguibile esterno. Al primo avvio, seleziona `LolloConvert.exe`. Per cambiare il percorso, usa **Menu → Collega LolloConvert…**. Il menu contiene anche **App predefinite di Windows…**. Il setup include ScreenAI, LolloViewer e LolloPhoto.
+
 ## Impostazioni e API
 
 ScreenAI usa `%LOCALAPPDATA%\ScreenAI` e LolloViewer usa `%APPDATA%\LolloViewer`. L’aggiornamento conserva le impostazioni e tiene una copia datata dei precedenti binari installati.

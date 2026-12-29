@@ -18,6 +18,8 @@ internal sealed class Dashboard : Form
     private readonly Color bg = Color.FromArgb(19, 24, 28);
     private readonly Color panel = Color.FromArgb(25, 33, 39);
     private readonly Color accent = Color.FromArgb(93, 229, 174);
+    private const string LauncherSettingsKey = @"Software\LolloStudio\Launcher";
+    private const string ConvertPathSetting = "LolloConvertPath";
     private readonly Icon? windowIcon;
     private readonly Label status = new() { Dock = DockStyle.Fill, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft };
     private static string Root => AppContext.BaseDirectory;
@@ -30,7 +32,7 @@ internal sealed class Dashboard : Form
 
     public Dashboard()
     {
-        Text = "LolloStudio 1.0.4 · by Lollo";
+        Text = "LolloStudio 1.0.5 · by Lollo";
         windowIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Icon = windowIcon;
         Disposed += (_, _) => windowIcon?.Dispose();
@@ -61,13 +63,63 @@ internal sealed class Dashboard : Form
             () => Launch(Module("LolloViewer", "LolloViewer.exe"))), 1, 1);
         page.Controls.Add(Card("LolloPhoto", "Compressione, conversione e duplicati", "Apri",
             () => Launch(Module("LolloPhoto", "LolloPhotoOptimizer.exe"))), 0, 2);
-        page.Controls.Add(Card("Windows", "Associazioni dei file immagine", "Impostazioni",
-            () => Launch("ms-settings:defaultapps")), 1, 2);
+        page.Controls.Add(Card("LolloConvert", "PDF e documenti", "Apri", OpenConverter), 1, 2);
         page.Controls.Add(status, 0, 3);
         page.SetColumnSpan(status, 2);
         Controls.Add(page);
+        var menu = CreateMenu();
+        MainMenuStrip = menu;
+        Controls.Add(menu);
         Activated += (_,_) => RefreshStatus();
         RefreshStatus();
+    }
+
+    private MenuStrip CreateMenu()
+    {
+        var menu = new MenuStrip { Dock = DockStyle.Top, BackColor = panel, ForeColor = Color.WhiteSmoke };
+        var suite = new ToolStripMenuItem("&Menu");
+        suite.DropDownItems.Add("App predefinite di Windows…", null,
+            (_, _) => RunAction(() => Launch("ms-settings:defaultapps")));
+        suite.DropDownItems.Add("Collega LolloConvert…", null, (_, _) => RunAction(SelectConverter));
+        menu.Items.Add(suite);
+        return menu;
+    }
+
+    private void OpenConverter()
+    {
+        using var settings = Registry.CurrentUser.OpenSubKey(LauncherSettingsKey);
+        if (settings?.GetValue(ConvertPathSetting) is string saved && File.Exists(saved))
+        {
+            Launch(saved);
+            return;
+        }
+
+        var path = ChooseConverter();
+        if (path is not null) Launch(path);
+    }
+
+    private void SelectConverter() => ChooseConverter();
+
+    private string? ChooseConverter()
+    {
+        using var dialog = new OpenFileDialog
+        {
+            Title = "Collega LolloConvert",
+            Filter = "LolloConvert.exe|LolloConvert.exe",
+            FileName = "LolloConvert.exe",
+            CheckFileExists = true,
+            RestoreDirectory = true
+        };
+        if (dialog.ShowDialog(this) != DialogResult.OK) return null;
+        if (!string.Equals(Path.GetFileName(dialog.FileName), "LolloConvert.exe", StringComparison.OrdinalIgnoreCase))
+        {
+            MessageBox.Show(this, "Seleziona il file LolloConvert.exe.", "LolloStudio", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return null;
+        }
+
+        using var settings = Registry.CurrentUser.CreateSubKey(LauncherSettingsKey);
+        settings.SetValue(ConvertPathSetting, dialog.FileName);
+        return dialog.FileName;
     }
 
     private Control CreateHeader()
