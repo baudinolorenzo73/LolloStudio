@@ -15,9 +15,9 @@ internal static class Program
 
 internal sealed class Dashboard : Form
 {
-    private readonly Color bg = Color.FromArgb(16, 25, 35);
-    private readonly Color panel = Color.FromArgb(23, 37, 53);
-    private readonly Color accent = Color.FromArgb(53, 213, 228);
+    private readonly Color bg = Color.FromArgb(19, 24, 28);
+    private readonly Color panel = Color.FromArgb(25, 33, 39);
+    private readonly Color accent = Color.FromArgb(93, 229, 174);
     private readonly Icon? windowIcon;
     private readonly Label status = new() { Dock = DockStyle.Fill, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft };
     private static string Root => AppContext.BaseDirectory;
@@ -30,21 +30,41 @@ internal sealed class Dashboard : Form
 
     public Dashboard()
     {
-        Text = "LolloStudio 1.0.3 · by Lollo";
+        Text = "LolloStudio 1.0.4 · by Lollo";
         windowIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Icon = windowIcon;
         Disposed += (_, _) => windowIcon?.Dispose();
         BackColor = bg; ForeColor = Color.WhiteSmoke; Font = new Font("Segoe UI", 11);
         StartPosition = FormStartPosition.CenterScreen;
-        MinimumSize = new Size(640, 550); Size = new Size(820, 650);
-        var page = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(24), ColumnCount = 1, RowCount = 6, BackColor = bg };
-        for (int i=0;i<6;i++) page.RowStyles.Add(new RowStyle(i==0 || i==5 ? SizeType.Absolute : SizeType.Percent, i==0 ? 128 : i==5 ? 46 : 25));
-        page.Controls.Add(CreateHeader(), 0, 0);
-        page.Controls.Add(Card("ScreenAI", "Screenshot · analisi IA · registrazione video", "Avvia", () => { if (!IsRunning("ScreenAI")) Launch(Module("ScreenAI","ScreenAI.exe")); RefreshStatus(); }, true),0,1);
-        page.Controls.Add(Card("LolloViewer", "Visualizzazione rapida · galleria · copia foto", "Apri", () => Launch(Module("LolloViewer","LolloViewer.exe"))),0,2);
-        page.Controls.Add(Card("LolloPhoto", "Conversione WebP · compressione · duplicati · panorami 360°", "Apri", () => Launch(Module("LolloPhoto","LolloPhotoOptimizer.exe"))),0,3);
-        page.Controls.Add(Card("Windows", "Scegli LolloViewer come app predefinita", "Impostazioni", () => Launch("ms-settings:defaultapps")),0,4);
-        page.Controls.Add(status,0,5);
+        MinimumSize = new Size(640, 570);
+        Size = new Size(840, 675);
+        var page = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, Padding = new Padding(24), ColumnCount = 2, RowCount = 4, BackColor = bg
+        };
+        page.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        page.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        page.RowStyles.Add(new RowStyle(SizeType.Absolute, 126));
+        page.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+        page.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+        page.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
+
+        var header = CreateHeader();
+        page.Controls.Add(header, 0, 0);
+        page.SetColumnSpan(header, 2);
+        page.Controls.Add(Card("ScreenAI", "Cattura, analisi IA e registrazione", "Avvia", () =>
+        {
+            if (!IsRunning("ScreenAI")) Launch(Module("ScreenAI", "ScreenAI.exe"));
+            RefreshStatus();
+        }, true), 0, 1);
+        page.Controls.Add(Card("LolloViewer", "Foto, zoom e galleria", "Apri",
+            () => Launch(Module("LolloViewer", "LolloViewer.exe"))), 1, 1);
+        page.Controls.Add(Card("LolloPhoto", "Compressione, conversione e duplicati", "Apri",
+            () => Launch(Module("LolloPhoto", "LolloPhotoOptimizer.exe"))), 0, 2);
+        page.Controls.Add(Card("Windows", "Associazioni dei file immagine", "Impostazioni",
+            () => Launch("ms-settings:defaultapps")), 1, 2);
+        page.Controls.Add(status, 0, 3);
+        page.SetColumnSpan(status, 2);
         Controls.Add(page);
         Activated += (_,_) => RefreshStatus();
         RefreshStatus();
@@ -55,10 +75,12 @@ internal sealed class Dashboard : Form
         var header = new TableLayoutPanel
         {
             Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2,
-            Margin = new Padding(0, 0, 0, 8)
+            Margin = new Padding(6, 0, 6, 8), BackColor = Color.FromArgb(19, 36, 47)
         };
         header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120));
         header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120));
+        header.ColumnCount = 3;
         header.RowStyles.Add(new RowStyle(SizeType.Percent, 58));
         header.RowStyles.Add(new RowStyle(SizeType.Percent, 42));
 
@@ -70,12 +92,12 @@ internal sealed class Dashboard : Form
         header.Controls.Add(new Label
         {
             Text = "LolloStudio", Dock = DockStyle.Fill, ForeColor = accent,
-            Font = new Font("Segoe UI", 25, FontStyle.Bold), TextAlign = ContentAlignment.BottomLeft
+            Font = new Font("Segoe UI", 25, FontStyle.Bold), TextAlign = ContentAlignment.BottomCenter
         }, 1, 0);
         header.Controls.Add(new Label
         {
             Text = "Oltre il Sentiero — con Lollo", Dock = DockStyle.Fill,
-            ForeColor = Color.Gainsboro, TextAlign = ContentAlignment.MiddleLeft
+            ForeColor = Color.Gainsboro, TextAlign = ContentAlignment.MiddleCenter
         }, 1, 1);
         return header;
     }
@@ -93,20 +115,33 @@ internal sealed class Dashboard : Form
 
     private Control Card(string title, string description, string label, Action action, bool screenMenu = false)
     {
-        var card = new TableLayoutPanel { Dock=DockStyle.Fill, Margin=new Padding(0,5,0,5), Padding=new Padding(12), ColumnCount=3, RowCount=2, BackColor=panel };
-        card.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 56));
+        var card = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, Margin = new Padding(6), Padding = new Padding(10),
+            ColumnCount = 1, RowCount = 4, BackColor = panel, BorderStyle = BorderStyle.FixedSingle
+        };
+        card.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        card.RowStyles.Add(new RowStyle(SizeType.Absolute, 25));
+        card.RowStyles.Add(new RowStyle(SizeType.Absolute, 27));
+        card.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
         using var iconStream = typeof(Dashboard).Assembly.GetManifestResourceStream($"Brand.{title}.ico");
-        using var glyph = iconStream is null ? new Icon(SystemIcons.Application, 32, 32) : new Icon(iconStream, 48, 48);
+        using var glyph = iconStream is null ? new Icon(SystemIcons.Application, 32, 32) : new Icon(iconStream, 128, 128);
         var picture = Picture(glyph.ToBitmap());
+        picture.Margin = new Padding(0, 2, 0, 3);
         card.Controls.Add(picture, 0, 0);
-        card.SetRowSpan(picture, 2);
-        card.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100)); card.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,172));
-        card.RowStyles.Add(new RowStyle(SizeType.Percent,50)); card.RowStyles.Add(new RowStyle(SizeType.Percent,50));
-        card.Controls.Add(new Label{Text=title, Dock=DockStyle.Fill, Font=new Font("Segoe UI",13, FontStyle.Bold), TextAlign=ContentAlignment.MiddleLeft},1,0);
-        card.Controls.Add(new Label{Text=description,Dock=DockStyle.Fill, ForeColor=Color.Gainsboro, AutoEllipsis=true, TextAlign=ContentAlignment.MiddleLeft},1,1);
+        card.Controls.Add(new Label
+        {
+            Text = title, Dock = DockStyle.Fill, Font = new Font("Segoe UI", 13, FontStyle.Bold),
+            TextAlign = ContentAlignment.MiddleCenter
+        }, 0, 1);
+        card.Controls.Add(new Label
+        {
+            Text = description, Dock = DockStyle.Fill, ForeColor = Color.Gainsboro, AutoEllipsis = true,
+            TextAlign = ContentAlignment.MiddleCenter
+        }, 0, 2);
         var button = new Button
         {
-            Text = label, Dock = DockStyle.Fill, BackColor = accent, ForeColor = bg,
+            Text = label, Anchor = AnchorStyles.None, Size = new Size(176, 32), BackColor = accent, ForeColor = bg,
             FlatStyle = FlatStyle.Flat, Margin = new Padding(6, 3, 0, 3),
             TextImageRelation = TextImageRelation.ImageBeforeText
         };
@@ -116,10 +151,12 @@ internal sealed class Dashboard : Form
         {
             var actions = new TableLayoutPanel
             {
-                Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = Padding.Empty
+                Anchor = AnchorStyles.None, Width = 186, Height = 38,
+                ColumnCount = 2, RowCount = 1, Margin = Padding.Empty
             };
             actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             actions.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 40));
+            button.Dock = DockStyle.Fill;
             actions.Controls.Add(button, 0, 0);
             var menuButton = new Button
             {
@@ -134,13 +171,11 @@ internal sealed class Dashboard : Form
             menuButton.Click += (_, _) => tools.Show(menuButton, new Point(0, menuButton.Height));
             menuButton.Disposed += (_, _) => tools.Dispose();
             actions.Controls.Add(menuButton, 1, 0);
-            card.Controls.Add(actions, 2, 0);
-            card.SetRowSpan(actions, 2);
+            card.Controls.Add(actions, 0, 3);
         }
         else
         {
-            card.Controls.Add(button, 2, 0);
-            card.SetRowSpan(button, 2);
+            card.Controls.Add(button, 0, 3);
         }
         return card;
     }

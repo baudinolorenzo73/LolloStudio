@@ -14,6 +14,11 @@ Visualizzatore locale di immagini per Windows 10/11 x64. Le operazioni di visual
 
 Impostazioni salvate in `%APPDATA%\LolloViewer\settings.json`. Le distribuzioni condividono le stesse impostazioni per utente. Il programma non ha bisogno di privilegi amministrativi.
 
+## Menu e aiuto
+
+- **File** apre foto o cartelle e salva una copia. **Vista** raccoglie navigazione, zoom, rotazione e galleria. **Strumenti** apre LolloPhoto e le impostazioni.
+- **Impostazioni** e **?** sono sempre in alto. Premi **F1** per aprire la guida e vedere le scorciatoie configurate.
+
 ## Formati
 
 JPG/JPEG, PNG, BMP, TIFF sono letti dai decoder Windows. WebP usa SkiaSharp incluso nel pacchetto. HEIC/HEIF usa il codec Windows, se installato. Il pulsante «Scarica codec HEIC» apre la [pagina ufficiale HEIF Image Extensions](https://apps.microsoft.com/detail/9pmmsr1cgpwg) nel browser; l'installazione richiede conferma dell'utente. Alcuni HEIC richiedono anche [HEVC Video Extensions](https://apps.microsoft.com/detail/9n4wgh0z6vhq), che può essere a pagamento. Dopo l'installazione, riapri la cartella o riavvia l'app.

@@ -9,7 +9,7 @@
     <AssemblyName>LolloViewer</AssemblyName>
     <ApplicationIcon Condition="Exists('../../../../assets/lolloviewer.ico')">../../../../assets/lolloviewer.ico</ApplicationIcon>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <Version>2.1.2</Version>
+    <Version>2.1.3</Version>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="SkiaSharp" Version="3.119.2" />

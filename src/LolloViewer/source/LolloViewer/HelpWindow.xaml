@@ -1,0 +1,23 @@
+<Window x:Class="LolloViewer.HelpWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Aiuto — LolloViewer" Width="560" Height="420" MinWidth="390" MinHeight="280"
+        WindowStartupLocation="CenterOwner" Background="#101923" Foreground="#E9EAEE">
+  <DockPanel Margin="22">
+    <Button DockPanel.Dock="Bottom" Content="Chiudi" IsCancel="True" HorizontalAlignment="Right"
+            Padding="15,6" Margin="0,15,0,0"/>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel>
+        <TextBlock Text="Usare LolloViewer" FontSize="26" FontWeight="SemiBold" Foreground="#78E4BD"/>
+        <TextBlock Text="Apri e naviga" FontWeight="SemiBold" Margin="0,15,0,3"/>
+        <TextBlock Text="Dal menu File puoi aprire una foto o una cartella. In Galleria apri una miniatura con un clic." TextWrapping="Wrap"/>
+        <TextBlock x:Name="NavigationKeys" TextWrapping="Wrap" Margin="0,4,0,0"/>
+        <TextBlock Text="Zoom e apertura" FontWeight="SemiBold" Margin="0,15,0,3"/>
+        <TextBlock Text="Il menu Vista contiene zoom, rotazione e dimensione originale. In Impostazioni scegli come aprire ogni foto." TextWrapping="Wrap"/>
+        <TextBlock Text="Copia e Cestino" FontWeight="SemiBold" Margin="0,15,0,3"/>
+        <TextBlock x:Name="CopyKey" TextWrapping="Wrap"/>
+        <TextBlock Text="In vista singola, Canc sposta la foto nel Cestino. Puoi regolare la conferma in Impostazioni." TextWrapping="Wrap" Margin="0,4,0,0"/>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

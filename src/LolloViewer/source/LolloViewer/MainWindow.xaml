@@ -8,7 +8,37 @@
       </StackPanel>
     </DataTemplate>
     <Style TargetType="Button">
-      <Setter Property="Background" Value="#243549"/><Setter Property="Foreground" Value="#F5F5F6"/><Setter Property="BorderBrush" Value="#454A54"/><Setter Property="Padding" Value="12,7"/><Setter Property="Margin" Value="4"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Background" Value="#202D38"/>
+      <Setter Property="Foreground" Value="#F1F6F8"/>
+      <Setter Property="BorderBrush" Value="#3A505D"/>
+      <Setter Property="Padding" Value="12,7"/>
+      <Setter Property="Margin" Value="4"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Surface" CornerRadius="7" Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Surface" Property="Background" Value="#304953"/>
+                <Setter TargetName="Surface" Property="BorderBrush" Value="#6BE8B9"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Surface" Property="Background" Value="#315951"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Surface" Property="BorderBrush" Value="#6BE8B9"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Surface" Property="Opacity" Value="0.5"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
     </Style>
     <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
       <Setter Property="ContentTemplate" Value="{StaticResource IconButtonContent}"/>
@@ -17,17 +47,69 @@
     <Style TargetType="TextBox"><Setter Property="Background" Value="#252831"/><Setter Property="Foreground" Value="#FFFFFF"/><Setter Property="BorderBrush" Value="#555B65"/><Setter Property="Padding" Value="5"/></Style>
   </Window.Resources>
   <DockPanel>
-    <Border DockPanel.Dock="Top" Background="#172535" Padding="12,7">
-      <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-        <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="LolloViewer" FontWeight="Bold" FontSize="17"/><TextBlock Text="  — by Lollo" Foreground="#AEB4C0" VerticalAlignment="Bottom" Margin="0,0,15,2"/><TextBlock x:Name="NameLabel" Text="Apri una cartella per iniziare" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/></StackPanel>
-        <TextBlock x:Name="CounterLabel" Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0" Foreground="#BFC5D0"/>
-      </Grid>
-    </Border>
+    <StackPanel DockPanel.Dock="Top" Background="#162630">
+      <DockPanel LastChildFill="True" Margin="9,4">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button Style="{StaticResource IconButton}" Tag="&#xE713;" Content="Impostazioni"
+                  AutomationProperties.Name="Impostazioni" Click="Settings_Click"/>
+          <Button Content="?" FontWeight="SemiBold" MinWidth="34" AutomationProperties.Name="Aiuto"
+                  ToolTip="Aiuto (F1)" Click="Help_Click"/>
+        </StackPanel>
+        <Menu DockPanel.Dock="Left" VerticalAlignment="Center" Background="Transparent">
+          <MenuItem Header="_File" Foreground="#E9F5F2">
+            <MenuItem Header="Apri file…" Click="OpenFile_Click"/>
+            <MenuItem Header="Apri cartella…" Click="Open_Click"/>
+            <Separator/>
+            <MenuItem Header="Salva copia…" Click="Save_Click"/>
+          </MenuItem>
+          <MenuItem Header="_Vista" Foreground="#E9F5F2">
+            <MenuItem Header="Foto precedente" Click="Previous_Click"/>
+            <MenuItem Header="Foto successiva" Click="Next_Click"/>
+            <Separator/>
+            <MenuItem Header="Adatta alla finestra" Click="Fit_Click"/>
+            <MenuItem Header="Dimensione originale (100%)" Click="Actual_Click"/>
+            <MenuItem Header="Riduci zoom" Click="ZoomOut_Click"/>
+            <MenuItem Header="Ingrandisci zoom" Click="ZoomIn_Click"/>
+            <MenuItem Header="Ruota" Click="Rotate_Click"/>
+            <MenuItem Header="Galleria" Click="Gallery_Click"/>
+          </MenuItem>
+          <MenuItem Header="_Strumenti" Foreground="#E9F5F2">
+            <MenuItem Header="Apri LolloPhoto" Click="Photo_Click"/>
+            <MenuItem Header="App predefinite di Windows" Click="DefaultApps_Click"/>
+            <MenuItem Header="Impostazioni…" Click="Settings_Click"/>
+          </MenuItem>
+        </Menu>
+        <TextBlock Text="LolloViewer" Foreground="#78E4BD" FontWeight="SemiBold"
+                   Margin="14,0,0,0" VerticalAlignment="Center"/>
+      </DockPanel>
+      <Border BorderBrush="#2D424D" BorderThickness="0,1,0,1" Padding="13,5">
+        <DockPanel>
+          <TextBlock x:Name="CounterLabel" DockPanel.Dock="Right" Margin="12,0,0,0"
+                     Foreground="#AFC3CF" VerticalAlignment="Center"/>
+          <TextBlock x:Name="NameLabel" Text="Apri un file o una cartella" TextTrimming="CharacterEllipsis"
+                     VerticalAlignment="Center"/>
+        </DockPanel>
+      </Border>
+    </StackPanel>
     <Border DockPanel.Dock="Bottom" Background="#172535" Padding="7">
       <StackPanel>
         <WrapPanel HorizontalAlignment="Center">
-          <Button Style="{StaticResource IconButton}" Tag="&#xE8E5;" Content="Apri file" AutomationProperties.Name="Apri file" Click="OpenFile_Click"/><Button Style="{StaticResource IconButton}" Tag="&#xE838;" Content="Apri cartella" AutomationProperties.Name="Apri cartella" Click="Open_Click"/><Button Style="{StaticResource IconButton}" Tag="&#xE76B;" Content="Precedente" AutomationProperties.Name="Precedente" Click="Previous_Click"/><Button Style="{StaticResource IconButton}" Tag="&#xE76C;" Content="Successiva" AutomationProperties.Name="Successiva" Click="Next_Click"/><Button Style="{StaticResource IconButton}" Tag="&#xE8C8;" Content="Salva copia" AutomationProperties.Name="Salva copia" Background="#226273" Click="Save_Click"/>
-          <Button Style="{StaticResource IconButton}" Tag="&#xE71F;" Content="Riduci" AutomationProperties.Name="Riduci" Click="ZoomOut_Click"/><Button Style="{StaticResource IconButton}" Tag="&#xE71E;" Content="Ingrandisci" AutomationProperties.Name="Ingrandisci" Click="ZoomIn_Click"/><Button Style="{StaticResource IconButton}" Tag="&#xE9A6;" Content="Adatta" AutomationProperties.Name="Adatta" Click="Fit_Click"/><Button Style="{StaticResource IconButton}" Tag="&#xE740;" Content="100%" AutomationProperties.Name="100%" Click="Actual_Click"/><Button Style="{StaticResource IconButton}" Tag="&#xE8A9;" Content="Galleria" AutomationProperties.Name="Galleria" Click="Gallery_Click"/><Button Style="{StaticResource IconButton}" Tag="&#xE7AD;" Content="Ruota" AutomationProperties.Name="Ruota" Click="Rotate_Click"/><Button Style="{StaticResource IconButton}" Tag="&#xE91B;" Content="LolloPhoto" AutomationProperties.Name="LolloPhoto" Click="Photo_Click"/><Button Style="{StaticResource IconButton}" Tag="&#xE770;" Content="App predefinite" AutomationProperties.Name="App predefinite" Click="DefaultApps_Click"/><Button Style="{StaticResource IconButton}" Tag="&#xE713;" Content="Impostazioni" AutomationProperties.Name="Impostazioni" Click="Settings_Click"/>
+          <Button Style="{StaticResource IconButton}" Tag="&#xE8E5;" Content="Apri file"
+                  AutomationProperties.Name="Apri file" Click="OpenFile_Click"/>
+          <Button Style="{StaticResource IconButton}" Tag="&#xE838;" Content="Apri cartella"
+                  AutomationProperties.Name="Apri cartella" Click="Open_Click"/>
+          <Button Style="{StaticResource IconButton}" Tag="&#xE76B;" Content="Precedente"
+                  AutomationProperties.Name="Precedente" Click="Previous_Click"/>
+          <Button Style="{StaticResource IconButton}" Tag="&#xE76C;" Content="Successiva"
+                  AutomationProperties.Name="Successiva" Click="Next_Click"/>
+          <Button Style="{StaticResource IconButton}" Tag="&#xE9A6;" Content="Adatta"
+                  AutomationProperties.Name="Adatta" Click="Fit_Click"/>
+          <Button Style="{StaticResource IconButton}" Tag="&#xE740;" Content="100%"
+                  AutomationProperties.Name="100%" Click="Actual_Click"/>
+          <Button Style="{StaticResource IconButton}" Tag="&#xE8A9;" Content="Galleria"
+                  AutomationProperties.Name="Galleria" Click="Gallery_Click"/>
+          <Button Style="{StaticResource IconButton}" Tag="&#xE8C8;" Content="Salva copia"
+                  AutomationProperties.Name="Salva copia" Click="Save_Click" Background="#245247" BorderBrush="#499879"/>
         </WrapPanel>
         <WrapPanel x:Name="GalleryToolbar" Visibility="Collapsed" HorizontalAlignment="Center">
           <Button Style="{StaticResource IconButton}" Tag="&#xE8B3;" Content="Seleziona tutte" AutomationProperties.Name="Seleziona tutte" Click="SelectAll_Click"/><Button Style="{StaticResource IconButton}" Tag="&#xE894;" Content="Deseleziona" AutomationProperties.Name="Deseleziona" Click="ClearSelection_Click"/><Button Style="{StaticResource IconButton}" Tag="&#xE8C8;" x:Name="CopySelectedButton" Content="Copia selezionate" AutomationProperties.Name="Copia selezionate" Background="#226273" Click="CopySelected_Click"/>

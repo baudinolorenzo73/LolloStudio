@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 1.0.4
+
+- LolloStudio adotta una skin scura con accenti verdi, marchio ufficiale e schede disposte in una griglia 2×2.
+- LolloViewer raccoglie i comandi nei menu File, Vista e Strumenti e offre pulsanti arrotondati per le azioni principali.
+- I pulsanti Impostazioni e ? sono in alto. La guida si apre anche con F1 e mostra le scorciatoie configurate.
+
 ## 1.0.3
 
 - Marchio ufficiale «Oltre il Sentiero — con Lollo» nel launcher, con icone coordinate per eseguibili e installer.

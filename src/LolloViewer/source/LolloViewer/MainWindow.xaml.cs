@@ -274,8 +274,21 @@ public partial class MainWindow : Window
         try { Process.Start(new ProcessStartInfo(HeifStore) { UseShellExecute = true }); }
         catch (Exception ex) { StatusLabel.Text = "Impossibile aprire Microsoft Store: " + ex.Message; }
     }
+    private void Help_Click(object sender, RoutedEventArgs e) => ShowHelp();
+
+    private void ShowHelp()
+    {
+        new HelpWindow(settings) { Owner = this }.ShowDialog();
+    }
+
     private void Window_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
     {
+        if (e.Key == System.Windows.Input.Key.F1)
+        {
+            e.Handled = true;
+            if (!e.IsRepeat) ShowHelp();
+            return;
+        }
         if (e.OriginalSource is System.Windows.Controls.TextBox) return;
         if (galleryVisible) return;
         if (e.Key == System.Windows.Input.Key.Delete)
