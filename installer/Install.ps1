@@ -1,7 +1,8 @@
 param([switch]$NoLaunch,[switch]$NoDefaultApps)
 $ErrorActionPreference = 'Stop'
 $root = Join-Path $env:LOCALAPPDATA 'Programs\LolloStudio'
-$legacyRun = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name ScreenAI -ErrorAction SilentlyContinue).ScreenAI
+$runKey = 'Software\Microsoft\Windows\CurrentVersion\Run'
+$legacyRun = (Get-ItemProperty -LiteralPath "HKCU:\$runKey" -Name ScreenAI -ErrorAction SilentlyContinue).ScreenAI
 $source = Join-Path $PSScriptRoot 'payload'
 $required = @('LolloStudio.exe','Modules\ScreenAI\ScreenAI.exe','Modules\LolloViewer\LolloViewer.exe','Modules\LolloPhoto\LolloPhotoOptimizer.exe','Modules\LolloConvert\LolloConvert.exe')
 foreach($file in $required){ if(!(Test-Path -LiteralPath (Join-Path $source $file))){throw "Pacchetto incompleto: $file"} }
@@ -73,7 +74,12 @@ if(!(Test-Path $envFile) -and $legacyRun -match '^"([^"]+\\ScreenAI\.exe)"'){
   }
 }
 if($config.StartWithWindows -ne $false){
-  Set-RegValue 'Software\Microsoft\Windows\CurrentVersion\Run' 'ScreenAI' ('"' + $screen + '" --startup')
+  Set-RegValue $runKey 'ScreenAI' ('"' + $screen + '" --startup')
+}else{
+  $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($runKey, $true)
+  if($null -ne $key){
+    try { $key.DeleteValue('ScreenAI', $false) } finally { $key.Close() }
+  }
 }
 $shell = New-Object -ComObject WScript.Shell
 $start = Join-Path ([Environment]::GetFolderPath('Programs')) 'LolloStudio'

@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## In preparazione
+
+- L’installer rimuove la voce di avvio residua di ScreenAI quando l’avvio con Windows è disattivato nelle impostazioni.
+
 ## 1.0.6
 
 - LolloConvert è incluso nell’installer Windows e si apre dalla quarta scheda o dal menu Start.
